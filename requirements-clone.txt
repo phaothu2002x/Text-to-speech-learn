@@ -1,0 +1,5 @@
+# Cài vào venv RIÊNG .venv-clone (qwen-tts ghim transformers 4.57.3, khác bản Kokoro đang dùng):
+#   python -m venv .venv-clone
+#   .venv-clone\Scripts\python.exe -m pip install torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+#   .venv-clone\Scripts\python.exe -m pip install -r requirements-clone.txt
+qwen-tts==0.1.1

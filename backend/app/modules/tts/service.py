@@ -5,7 +5,6 @@ from functools import lru_cache
 
 import numpy as np
 import soundfile as sf
-import torch
 from kokoro import KPipeline
 
 from .voices import ALL_VOICES, LANGS, VOICES
@@ -27,7 +26,7 @@ class EmptyAudioError(TTSError):
 
 class TTSService:
     def __init__(self) -> None:
-        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.device = "cpu"  # GPU dành cho model clone giọng (module clone)
         self._pipelines: dict[str, KPipeline] = {}
         self._lock = threading.Lock()  # model không thread-safe -> suy luận tuần tự
 
