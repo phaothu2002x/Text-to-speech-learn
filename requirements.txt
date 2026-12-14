@@ -1,0 +1,12 @@
+kokoro>=0.9.4
+misaki[en]
+misaki[zh]
+soundfile
+pip
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+numpy
+fastapi
+uvicorn[standard]
+# Cài torch riêng nếu muốn dùng GPU: https://pytorch.org/get-started/locally/
+torch
+# Tiếng Nhật (tùy chọn): misaki[ja]
