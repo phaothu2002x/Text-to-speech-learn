@@ -1,12 +1,14 @@
 from pydantic import BaseModel, Field
 
-MAX_CHARS = 5000
+from app.core.config import settings
+
+MAX_CHARS = settings.tts_max_chars
 
 
 class TTSRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=MAX_CHARS)
-    voice: str = "af_heart"
-    speed: float = Field(1.0, ge=0.5, le=2.0)
+    voice: str = settings.tts_default_voice
+    speed: float = Field(1.0, ge=settings.tts_speed_min, le=settings.tts_speed_max)
 
 
 class LanguageInfo(BaseModel):

@@ -7,9 +7,11 @@ import numpy as np
 import soundfile as sf
 from kokoro import KPipeline
 
+from app.core.config import settings
+
 from .voices import ALL_VOICES, LANGS, VOICES
 
-SAMPLE_RATE = 24000
+SAMPLE_RATE = settings.kokoro_sample_rate
 
 
 class TTSError(Exception):
@@ -26,14 +28,14 @@ class EmptyAudioError(TTSError):
 
 class TTSService:
     def __init__(self) -> None:
-        self.device = "cpu"  # GPU dành cho model clone giọng (module clone)
+        self.device = settings.kokoro_device  # mặc định cpu: GPU dành cho model clone giọng
         self._pipelines: dict[str, KPipeline] = {}
         self._lock = threading.Lock()  # model không thread-safe -> suy luận tuần tự
 
     def _pipeline(self, lang: str) -> KPipeline:
         if lang not in self._pipelines:
             self._pipelines[lang] = KPipeline(
-                lang_code=lang, repo_id="hexgrad/Kokoro-82M", device=self.device
+                lang_code=lang, repo_id=settings.kokoro_repo_id, device=self.device
             )
         return self._pipelines[lang]
 

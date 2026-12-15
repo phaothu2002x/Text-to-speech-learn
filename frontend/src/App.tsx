@@ -1,13 +1,24 @@
-import { Tabs } from "@base-ui/react/tabs"
-import { ClonePanel } from "@/components/clone-panel"
-import { KokoroPanel } from "@/components/kokoro-panel"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tabs } from "@base-ui/react/tabs";
+import { ClonePanel } from "@/components/clone-panel";
+import { KokoroPanel } from "@/components/kokoro-panel";
+import { useAppConfig } from "@/hooks/use-app-config";
+import { useClonedVoices } from "@/hooks/use-cloned-voices";
+import { ThemeToggle } from "@/components/theme-toggle";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 const tabClass =
-  "flex-1 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors data-active:bg-background data-active:text-foreground data-active:shadow-sm"
+  "flex-1 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors data-active:bg-background data-active:text-foreground data-active:shadow-sm";
 
 export default function App() {
+  const { voices, reload } = useClonedVoices();
+  const { config, error } = useAppConfig();
+
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl items-center p-4">
       <Card className="w-full">
@@ -20,25 +31,44 @@ export default function App() {
         </CardHeader>
 
         <CardContent>
-          <Tabs.Root defaultValue="kokoro" className="space-y-5">
-            <Tabs.List className="flex gap-1 rounded-lg bg-muted p-1">
-              <Tabs.Tab value="kokoro" className={tabClass}>
-                Giọng có sẵn
-              </Tabs.Tab>
-              <Tabs.Tab value="clone" className={tabClass}>
-                Clone giọng
-              </Tabs.Tab>
-            </Tabs.List>
-            {/* keepMounted: chuyển tab không làm mất nội dung đang nhập hay audio đã tạo */}
-            <Tabs.Panel value="kokoro" keepMounted>
-              <KokoroPanel />
-            </Tabs.Panel>
-            <Tabs.Panel value="clone" keepMounted>
-              <ClonePanel />
-            </Tabs.Panel>
-          </Tabs.Root>
+          {!config ? (
+            <p
+              className={
+                error
+                  ? "text-sm text-destructive"
+                  : "text-sm text-muted-foreground"
+              }
+            >
+              {error
+                ? `Không tải được cấu hình từ backend: ${error}`
+                : "Đang tải cấu hình..."}
+            </p>
+          ) : (
+            <Tabs.Root defaultValue="kokoro" className="space-y-5">
+              <Tabs.List className="flex gap-1 rounded-lg bg-muted p-1">
+                <Tabs.Tab value="kokoro" className={tabClass}>
+                  Giọng có sẵn
+                </Tabs.Tab>
+                <Tabs.Tab value="clone" className={tabClass}>
+                  Clone giọng
+                </Tabs.Tab>
+              </Tabs.List>
+              {/* keepMounted: chuyển tab không làm mất nội dung đang nhập hay audio đã tạo */}
+              <Tabs.Panel value="kokoro" keepMounted>
+                <KokoroPanel
+                  config={config.tts}
+                  cloneMaxChars={config.clone.max_text_chars}
+                  clonedVoices={voices}
+                  onVoicesChanged={reload}
+                />
+              </Tabs.Panel>
+              <Tabs.Panel value="clone" keepMounted>
+                <ClonePanel config={config.clone} onVoiceSaved={reload} />
+              </Tabs.Panel>
+            </Tabs.Root>
+          )}
         </CardContent>
       </Card>
     </main>
-  )
+  );
 }

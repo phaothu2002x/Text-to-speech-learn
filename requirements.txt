@@ -8,6 +8,7 @@ numpy
 fastapi
 uvicorn[standard]
 python-multipart
+python-dotenv
 # Cài torch riêng nếu muốn dùng GPU: https://pytorch.org/get-started/locally/
 torch
 # Tiếng Nhật (tùy chọn): misaki[ja]

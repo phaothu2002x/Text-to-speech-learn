@@ -7,7 +7,12 @@ import json
 import os
 import sys
 
-MODEL_ID = "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
+# Cấu hình lấy từ biến môi trường (backend nạp .env rồi truyền xuống qua os.environ)
+MODEL_ID = os.environ.get("CLONE_MODEL_ID") or "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
+DEVICE = os.environ.get("CLONE_DEVICE") or "cuda:0"
+DTYPE = os.environ.get("CLONE_DTYPE") or "bfloat16"
+ATTN = os.environ.get("CLONE_ATTN") or "sdpa"
+LANGUAGE = os.environ.get("CLONE_LANGUAGE") or "English"
 
 
 def main() -> None:
@@ -27,11 +32,11 @@ def main() -> None:
                 if not torch.cuda.is_available():
                     raise RuntimeError("Không tìm thấy GPU CUDA trong .venv-clone")
                 model = Qwen3TTSModel.from_pretrained(
-                    MODEL_ID, device_map="cuda:0", dtype=torch.bfloat16, attn_implementation="sdpa"
+                    MODEL_ID, device_map=DEVICE, dtype=getattr(torch, DTYPE), attn_implementation=ATTN
                 )
             wavs, sr = model.generate_voice_clone(
                 text=req["text"],
-                language="English",
+                language=LANGUAGE,
                 ref_audio=req["ref_audio"],
                 ref_text=req["ref_text"] or None,
                 # Không có lời thoại mẫu thì chỉ dùng đặc trưng giọng (chất lượng thấp hơn)
