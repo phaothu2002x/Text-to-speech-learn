@@ -11,7 +11,9 @@ from .service import (
     CloneError,
     CloneService,
     CloneUnavailableError,
+    DEFAULT_ENGINE,
     InvalidReferenceError,
+    UnknownEngineError,
     VoiceNotFoundError,
     get_clone_service,
 )
@@ -28,7 +30,7 @@ Service = Annotated[CloneService, Depends(get_clone_service)]
 
 @router.get("/status")
 def status(service: Service):
-    return {"available": service.available}
+    return {"engines": service.status()}
 
 
 @router.post("", response_class=Response, responses={200: {"content": {"audio/wav": {}}}})
@@ -37,6 +39,7 @@ def clone(
     ref_audio: Annotated[UploadFile, File()],
     text: Annotated[str, Form(max_length=MAX_TEXT_CHARS)],
     ref_text: Annotated[str, Form(max_length=MAX_REF_TEXT_CHARS)] = "",
+    engine: Annotated[str, Form()] = DEFAULT_ENGINE,
 ):
     if not text.strip():
         raise HTTPException(400, "Văn bản trống")
@@ -44,8 +47,8 @@ def clone(
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, f"File mẫu lớn hơn {settings.clone_max_upload_mb} MB")
     try:
-        wav = service.clone(text.strip(), data, ref_text.strip())
-    except InvalidReferenceError as e:
+        wav = service.clone(engine, text.strip(), data, ref_text.strip())
+    except (InvalidReferenceError, UnknownEngineError) as e:
         raise HTTPException(400, str(e)) from e
     except CloneUnavailableError as e:
         raise HTTPException(503, str(e)) from e
@@ -69,6 +72,7 @@ def save_voice(
     ref_audio: Annotated[UploadFile, File()],
     name: Annotated[str, Form(max_length=MAX_NAME_CHARS)],
     ref_text: Annotated[str, Form(max_length=MAX_REF_TEXT_CHARS)] = "",
+    engine: Annotated[str, Form()] = DEFAULT_ENGINE,
 ):
     if not name.strip():
         raise HTTPException(400, "Tên giọng trống")
@@ -76,8 +80,8 @@ def save_voice(
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, f"File mẫu lớn hơn {settings.clone_max_upload_mb} MB")
     try:
-        return service.save_voice(name.strip(), data, ref_text.strip())
-    except InvalidReferenceError as e:
+        return service.save_voice(engine, name.strip(), data, ref_text.strip())
+    except (InvalidReferenceError, UnknownEngineError) as e:
         raise HTTPException(400, str(e)) from e
 
 

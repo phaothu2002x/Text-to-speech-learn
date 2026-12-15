@@ -1,5 +1,6 @@
 .venv/
 .venv-clone/
+.venv-vieneu/
 __pycache__/
 *.pyc
 .env

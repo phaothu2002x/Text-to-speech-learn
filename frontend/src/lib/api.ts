@@ -43,15 +43,28 @@ export async function synthesize(params: TTSParams): Promise<Blob> {
   return res.blob();
 }
 
+/** Engine clone giọng: mỗi engine một model, một ngôn ngữ. */
+export type CloneEngine = "qwen" | "vieneu";
+
+export const CLONE_ENGINES: {
+  value: CloneEngine;
+  label: string;
+  language: string;
+}[] = [
+  { value: "vieneu", label: "VieNeu-TTS (tiếng Việt)", language: "tiếng Việt" },
+  { value: "qwen", label: "Qwen3-TTS 0.6B (tiếng Anh)", language: "tiếng Anh" },
+];
+
 export interface CloneParams {
   text: string;
   refText: string;
   refAudio: File;
+  engine: CloneEngine;
 }
 
 export async function fetchCloneStatus(
   signal?: AbortSignal,
-): Promise<{ available: boolean }> {
+): Promise<{ engines: Record<CloneEngine, boolean> }> {
   const res = await fetch("/api/clone/status", { signal });
   if (!res.ok) throw new Error(await errorMessage(res));
   return res.json();
@@ -61,8 +74,10 @@ export async function cloneVoice({
   text,
   refText,
   refAudio,
+  engine,
 }: CloneParams): Promise<Blob> {
   const form = new FormData();
+  form.append("engine", engine);
   form.append("text", text);
   form.append("ref_text", refText);
   form.append("ref_audio", refAudio);
@@ -75,6 +90,7 @@ export interface ClonedVoice {
   id: string;
   name: string;
   ref_text: string;
+  engine: CloneEngine;
 }
 
 export async function fetchClonedVoices(
@@ -89,8 +105,10 @@ export async function saveClonedVoice(params: {
   name: string;
   refText: string;
   refAudio: File;
+  engine: CloneEngine;
 }): Promise<ClonedVoice> {
   const form = new FormData();
+  form.append("engine", params.engine);
   form.append("name", params.name);
   form.append("ref_text", params.refText);
   form.append("ref_audio", params.refAudio);

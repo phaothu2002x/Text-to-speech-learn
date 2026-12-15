@@ -49,7 +49,8 @@ class Settings:
     cors_origins: list[str]
 
     # Đường dẫn
-    clone_python: Path
+    clone_python: Path  # venv Qwen3-TTS (clone tiếng Anh)
+    vieneu_python: Path  # venv VieNeu-TTS (clone tiếng Việt)
     voices_dir: Path
 
     # Kokoro (giọng có sẵn)
@@ -61,7 +62,7 @@ class Settings:
     tts_speed_min: float
     tts_speed_max: float
 
-    # Clone giọng (Qwen3-TTS). Các biến CLONE_MODEL_ID, CLONE_DEVICE, CLONE_DTYPE,
+    # Clone giọng (Qwen3-TTS, VieNeu-TTS). Các biến CLONE_MODEL_ID, CLONE_DEVICE, CLONE_DTYPE,
     # CLONE_ATTN, CLONE_LANGUAGE do worker tự đọc từ os.environ (xem worker.py).
     clone_max_text_chars: int
     clone_max_ref_text_chars: int
@@ -100,6 +101,7 @@ def load_settings() -> Settings:
         port=_int("PORT", 8000),
         cors_origins=_list("CORS_ORIGINS"),
         clone_python=_path("CLONE_PYTHON", PROJECT_ROOT / ".venv-clone" / _VENV_BIN),
+        vieneu_python=_path("VIENEU_PYTHON", PROJECT_ROOT / ".venv-vieneu" / _VENV_BIN),
         voices_dir=_path("VOICES_DIR", PROJECT_ROOT / "data" / "voices"),
         kokoro_repo_id=_str("KOKORO_REPO_ID", "hexgrad/Kokoro-82M"),
         kokoro_device=_str("KOKORO_DEVICE", "cpu"),

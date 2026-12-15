@@ -14,7 +14,13 @@ from app.core.config import settings
 
 from . import store
 
-WORKER = Path(__file__).with_name("worker.py")
+
+# Mỗi engine là một tiến trình riêng với venv riêng (xung đột phiên bản thư viện giữa các model)
+ENGINES = {
+    "qwen": {"python": settings.clone_python, "worker": Path(__file__).with_name("worker.py")},  # tiếng Anh
+    "vieneu": {"python": settings.vieneu_python, "worker": Path(__file__).with_name("worker_vieneu.py")},  # tiếng Việt
+}
+DEFAULT_ENGINE = "qwen"
 MIN_REF_SECONDS = settings.clone_min_ref_seconds
 MAX_REF_SECONDS = settings.clone_max_ref_seconds
 
@@ -35,27 +41,40 @@ class CloneUnavailableError(CloneError):
     pass
 
 
+class UnknownEngineError(CloneError):
+    pass
+
+
+def check_engine(engine: str) -> str:
+    if engine not in ENGINES:
+        raise UnknownEngineError(f"Engine không hợp lệ: {engine!r} (chọn: {', '.join(ENGINES)})")
+    return engine
+
+
 class CloneService:
     def __init__(self) -> None:
-        self._proc: subprocess.Popen | None = None
-        self._lock = threading.Lock()  # một GPU, một yêu cầu tại một thời điểm
+        self._procs: dict[str, subprocess.Popen] = {}
+        self._lock = threading.Lock()  # một GPU, một yêu cầu tại một thời điểm (kể cả khác engine)
 
-    @property
-    def available(self) -> bool:
-        return settings.clone_python.exists()
+    def available(self, engine: str) -> bool:
+        return ENGINES[engine]["python"].exists()
 
-    def _worker(self) -> subprocess.Popen:
-        if self._proc is None or self._proc.poll() is not None:
-            self._proc = subprocess.Popen(
-                [str(settings.clone_python), str(WORKER)],
+    def status(self) -> dict[str, bool]:
+        return {name: self.available(name) for name in ENGINES}
+
+    def _worker(self, engine: str) -> subprocess.Popen:
+        proc = self._procs.get(engine)
+        if proc is None or proc.poll() is not None:
+            proc = self._procs[engine] = subprocess.Popen(
+                [str(ENGINES[engine]["python"]), str(ENGINES[engine]["worker"])],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 encoding="utf-8",
             )
-        return self._proc
+        return proc
 
-    def _request(self, payload: dict) -> dict:
-        proc = self._worker()
+    def _request(self, engine: str, payload: dict) -> dict:
+        proc = self._worker(engine)
         try:
             proc.stdin.write(json.dumps(payload) + "\n")
             proc.stdin.flush()
@@ -64,7 +83,7 @@ class CloneService:
             line = ""
         if not line:
             proc.kill()
-            self._proc = None
+            self._procs.pop(engine, None)
             raise CloneError("Tiến trình clone giọng đã dừng đột ngột, xem log của server")
         return json.loads(line)
 
@@ -81,38 +100,41 @@ class CloneService:
             )
         return data.mean(axis=1), sr
 
-    def _generate(self, text: str, ref_path: Path, ref_text: str) -> bytes:
-        if not self.available:
-            raise CloneUnavailableError("Chưa cài môi trường clone giọng (xem requirements-clone.txt)")
+    def _generate(self, engine: str, text: str, ref_path: Path, ref_text: str) -> bytes:
+        if not self.available(engine):
+            raise CloneUnavailableError(f"Chưa cài môi trường clone giọng '{engine}' (xem requirements-clone.txt)")
         with tempfile.TemporaryDirectory() as tmp, self._lock:
             out_path = Path(tmp) / "out.wav"
             res = self._request(
+                engine,
                 {"text": text, "ref_text": ref_text, "ref_audio": str(ref_path), "out": str(out_path)}
             )
             if not res["ok"]:
                 raise CloneError(res["error"])
             return out_path.read_bytes()
 
-    def clone(self, text: str, ref_audio: bytes, ref_text: str) -> bytes:
+    def clone(self, engine: str, text: str, ref_audio: bytes, ref_text: str) -> bytes:
         """Trả về nội dung file WAV."""
+        check_engine(engine)
         mono, sr = self._validate_ref(ref_audio)
         with tempfile.TemporaryDirectory() as tmp:
             ref_path = Path(tmp) / "ref.wav"
             sf.write(ref_path, mono, sr)
-            return self._generate(text, ref_path, ref_text)
+            return self._generate(engine, text, ref_path, ref_text)
 
-    def save_voice(self, name: str, ref_audio: bytes, ref_text: str) -> dict:
+    def save_voice(self, engine: str, name: str, ref_audio: bytes, ref_text: str) -> dict:
+        check_engine(engine)
         mono, sr = self._validate_ref(ref_audio)
         buf = io.BytesIO()
         sf.write(buf, mono, sr, format="WAV", subtype="PCM_16")
-        return store.save(name, ref_text, buf.getvalue(), time.time())
+        return store.save(name, ref_text, engine, buf.getvalue(), time.time())
 
     def speak(self, voice_id: str, text: str) -> bytes:
         """Đọc văn bản bằng một giọng clone đã lưu."""
         voice = store.get(voice_id)
         if voice is None:
             raise VoiceNotFoundError("Không tìm thấy giọng clone này")
-        return self._generate(text, store.ref_path(voice_id), voice["ref_text"])
+        return self._generate(voice["engine"], text, store.ref_path(voice_id), voice["ref_text"])
 
 
 @lru_cache

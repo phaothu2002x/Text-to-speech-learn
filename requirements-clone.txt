@@ -3,3 +3,10 @@
 #   .venv-clone\Scripts\python.exe -m pip install torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 #   .venv-clone\Scripts\python.exe -m pip install -r requirements-clone.txt
 qwen-tts==0.1.1
+
+# --- Engine vieneu (mặc định): venv RIÊNG .venv-vieneu, chạy CPU được, không cần torch ---
+#   python -m venv .venv-vieneu
+#   .venv-vieneu\Scripts\python.exe -m pip install vieneu soundfile
+# GPU (NVIDIA): cài thêm, VieNeu tự nhận GPU khi có torch CUDA:
+#   .venv-vieneu\Scripts\python.exe -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+#   .venv-vieneu\Scripts\python.exe -m pip install transformers==4.57.6

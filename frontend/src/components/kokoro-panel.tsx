@@ -16,16 +16,22 @@ import {
   fetchVoices,
   speakWithClonedVoice,
   synthesize,
+  CLONE_ENGINES,
   type AppConfig,
+  type CloneEngine,
   type ClonedVoice,
   type Language,
 } from "@/lib/api";
 
-type Engine = "kokoro" | "clone";
+// "kokoro" là giọng dựng sẵn, còn lại là các engine clone giọng (giọng đã lưu)
+type Engine = "kokoro" | CloneEngine;
 
-const ENGINES = [
+const ENGINES: { value: Engine; label: string }[] = [
   { value: "kokoro", label: "Kokoro-82M (giọng dựng sẵn)" },
-  { value: "clone", label: "Giọng clone (Qwen3-TTS)" },
+  ...CLONE_ENGINES.map((e) => ({
+    value: e.value,
+    label: `Giọng clone · ${e.label}`,
+  })),
 ];
 
 interface Props {
@@ -33,6 +39,7 @@ interface Props {
   cloneMaxChars: number;
   clonedVoices: ClonedVoice[];
   onVoicesChanged: () => void;
+  newVoice: ClonedVoice | null;
 }
 
 export function KokoroPanel({
@@ -40,6 +47,7 @@ export function KokoroPanel({
   cloneMaxChars,
   clonedVoices,
   onVoicesChanged,
+  newVoice,
 }: Props) {
   const [engine, setEngine] = useState<Engine>("kokoro");
   const [cloneId, setCloneId] = useState("");
@@ -69,10 +77,18 @@ export function KokoroPanel({
     return () => ctrl.abort();
   }, []);
 
-  const isClone = engine === "clone";
+  // Vừa tạo giọng mới: chuyển sang đúng model và chọn giọng đó
+  useEffect(() => {
+    if (!newVoice) return;
+    setEngine(newVoice.engine);
+    setCloneId(newVoice.id);
+  }, [newVoice]);
+
+  const isClone = engine !== "kokoro";
+  const engineVoices = clonedVoices.filter((v) => v.engine === engine);
   const maxChars = isClone ? cloneMaxChars : config.max_chars;
   const selectedClone =
-    clonedVoices.find((v) => v.id === cloneId) ?? clonedVoices[0];
+    engineVoices.find((v) => v.id === cloneId) ?? engineVoices[0];
   const currentLang = languages.find((l) => l.code === langCode);
   const canGenerate = !!text.trim() && (!isClone || !!selectedClone);
 
@@ -114,7 +130,7 @@ export function KokoroPanel({
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
         {isClone
-          ? "Giọng đã clone và lưu, chạy bằng Qwen3-TTS 0.6B (GPU, tiếng Anh)"
+          ? `Giọng đã clone và lưu, chạy bằng ${ENGINES.find((e) => e.value === engine)?.label.replace("Giọng clone · ", "")}`
           : `Giọng có sẵn của Kokoro-82M${device && ` · thiết bị: ${device}`}`}
       </p>
 
@@ -123,7 +139,11 @@ export function KokoroPanel({
         <Select
           value={engine}
           items={ENGINES}
-          onValueChange={(v) => v && setEngine(v as Engine)}
+          onValueChange={(v) => {
+            if (!v) return;
+            setEngine(v as Engine);
+            setCloneId("");
+          }}
         >
           <SelectTrigger className="w-full">
             <SelectValue />
@@ -156,11 +176,11 @@ export function KokoroPanel({
       {isClone ? (
         <div className="space-y-2">
           <Label>Giọng clone</Label>
-          {clonedVoices.length ? (
+          {engineVoices.length ? (
             <div className="flex gap-2">
               <Select
                 value={selectedClone.id}
-                items={clonedVoices.map((v) => ({
+                items={engineVoices.map((v) => ({
                   value: v.id,
                   label: v.name,
                 }))}
@@ -170,7 +190,7 @@ export function KokoroPanel({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {clonedVoices.map((v) => (
+                  {engineVoices.map((v) => (
                     <SelectItem key={v.id} value={v.id}>
                       {v.name}
                     </SelectItem>
@@ -183,8 +203,8 @@ export function KokoroPanel({
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Chưa có giọng clone nào. Sang tab "Clone giọng", tạo giọng rồi bấm
-              "Lưu giọng".
+              Chưa có giọng clone nào cho model này. Sang tab "Clone giọng", chọn
+              đúng model rồi tạo giọng.
             </p>
           )}
         </div>

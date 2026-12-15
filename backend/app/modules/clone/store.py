@@ -27,7 +27,8 @@ def get(voice_id: str) -> dict | None:
     if not d:
         return None
     meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
-    return {"id": voice_id, **meta}
+    # Giọng lưu trước khi có VieNeu không ghi engine: đó đều là giọng Qwen
+    return {"id": voice_id, "engine": "qwen", **meta}
 
 
 def list_all() -> list[dict]:
@@ -37,12 +38,12 @@ def list_all() -> list[dict]:
     return sorted(voices, key=lambda v: v["created"])
 
 
-def save(name: str, ref_text: str, wav: bytes, created: float) -> dict:
+def save(name: str, ref_text: str, engine: str, wav: bytes, created: float) -> dict:
     voice_id = uuid.uuid4().hex[:12]
     d = VOICES_DIR / voice_id
     d.mkdir(parents=True)
     (d / "ref.wav").write_bytes(wav)
-    meta = {"name": name, "ref_text": ref_text, "created": created}
+    meta = {"name": name, "ref_text": ref_text, "engine": engine, "created": created}
     (d / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     return {"id": voice_id, **meta}
 
