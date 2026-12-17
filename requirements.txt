@@ -12,3 +12,6 @@ python-dotenv
 # Cài torch riêng nếu muốn dùng GPU: https://pytorch.org/get-started/locally/
 torch
 # Tiếng Nhật (tùy chọn): misaki[ja]
+faster-whisper
+# faster-whisper 1.2.1 chưa tương thích av >= 16
+av>=14,<16

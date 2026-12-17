@@ -5,13 +5,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core import public
 from app.core.config import FRONTEND_DIST, settings
 from app.core.spa import mount_frontend
-from app.modules import clone, tts
+from app.modules import clone, stt, tts
 
 # Thêm module mới: import router rồi include vào api_router bên dưới.
 api_router = APIRouter(prefix="/api")
 api_router.include_router(public.router)
 api_router.include_router(tts.router)
 api_router.include_router(clone.router)
+api_router.include_router(stt.router)
 
 app = FastAPI(title="Project01 API")
 if settings.cors_origins:

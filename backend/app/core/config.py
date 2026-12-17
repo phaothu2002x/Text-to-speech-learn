@@ -71,6 +71,16 @@ class Settings:
     clone_min_ref_seconds: int
     clone_max_ref_seconds: int
 
+    # Nhận dạng giọng nói (faster-whisper)
+    whisper_model: str
+    whisper_device: str
+    whisper_compute_type: str
+    stt_max_upload_mb: int
+
+    @property
+    def stt_max_upload_bytes(self) -> int:
+        return self.stt_max_upload_mb * 1024 * 1024
+
     @property
     def clone_max_upload_bytes(self) -> int:
         return self.clone_max_upload_mb * 1024 * 1024
@@ -91,6 +101,11 @@ class Settings:
                 "max_upload_mb": self.clone_max_upload_mb,
                 "min_ref_seconds": self.clone_min_ref_seconds,
                 "max_ref_seconds": self.clone_max_ref_seconds,
+            },
+            "stt": {
+                "max_upload_mb": self.stt_max_upload_mb,
+                "model": self.whisper_model,
+                "device": self.whisper_device,
             },
         }
 
@@ -116,6 +131,10 @@ def load_settings() -> Settings:
         clone_max_upload_mb=_int("CLONE_MAX_UPLOAD_MB", 10),
         clone_min_ref_seconds=_int("CLONE_MIN_REF_SECONDS", 3),
         clone_max_ref_seconds=_int("CLONE_MAX_REF_SECONDS", 30),
+        whisper_model=_str("WHISPER_MODEL", "small"),
+        whisper_device=_str("WHISPER_DEVICE", "cpu"),
+        whisper_compute_type=_str("WHISPER_COMPUTE_TYPE", "int8"),
+        stt_max_upload_mb=_int("STT_MAX_UPLOAD_MB", 50),
     )
 
 

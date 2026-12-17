@@ -152,10 +152,42 @@ export interface AppConfig {
     min_ref_seconds: number;
     max_ref_seconds: number;
   };
+  stt: {
+    max_upload_mb: number;
+    model: string;
+    device: string;
+  };
 }
 
 export async function fetchConfig(signal?: AbortSignal): Promise<AppConfig> {
   const res = await fetch("/api/config", { signal });
+  if (!res.ok) throw new Error(await errorMessage(res));
+  return res.json();
+}
+
+export interface TranscribeSegment {
+  start: number;
+  end: number;
+  text: string;
+}
+
+export interface TranscribeResult {
+  text: string;
+  language: string;
+  language_probability: number;
+  duration: number;
+  segments: TranscribeSegment[];
+}
+
+export async function transcribeAudio(
+  audio: File,
+  language: string,
+  signal?: AbortSignal,
+): Promise<TranscribeResult> {
+  const form = new FormData();
+  form.append("audio", audio);
+  form.append("language", language);
+  const res = await fetch("/api/stt", { method: "POST", body: form, signal });
   if (!res.ok) throw new Error(await errorMessage(res));
   return res.json();
 }
