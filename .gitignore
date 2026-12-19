@@ -1,9 +1,14 @@
 .venv/
 .venv-clone/
 .venv-vieneu/
+.venv-image/
 __pycache__/
 *.pyc
 .env
 .claude/settings.local.json
 samples/
-data/
+data/*
+!data/stories/
+
+# Ảnh tạo bằng ComfyUI
+data/stories/*/generated/

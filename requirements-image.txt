@@ -1,0 +1,7 @@
+# Cài vào venv RIÊNG .venv-image (simple-lama-inpainting ghim numpy<2 và Pillow<10, xung đột với .venv):
+#   python -m venv .venv-image
+#   .venv-image\Scripts\python.exe -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+#   .venv-image\Scripts\python.exe -m pip install -r requirements-image.txt
+# Model tự tải một lần ở lần dùng đầu: Real-ESRGAN (~64MB, vào IMAGE_MODELS_DIR), LaMa (~200MB, vào cache torch).
+simple-lama-inpainting
+spandrel

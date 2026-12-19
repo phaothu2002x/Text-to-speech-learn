@@ -6,6 +6,7 @@ export const NAV_ITEMS: { route: Route; label: string }[] = [
   { route: "home", label: "Trang chủ" },
   { route: "tts", label: "Text to Speech" },
   { route: "stt", label: "Audio to Text" },
+  { route: "stories", label: "Ảnh minh họa" },
 ];
 
 export function Navbar({ current }: { current: Route }) {

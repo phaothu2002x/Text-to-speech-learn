@@ -1,0 +1,59 @@
+{
+  "title": "Ăn khế trả vàng",
+  "scenes": [
+    {
+      "index": 1,
+      "title": "Hai anh em chia gia tài",
+      "image": "canh-01.svg",
+      "prompt": "Bright early-morning Vietnamese countryside; a large wealthy tile-roofed house with bamboo groves far on the left, a tiny thatched-roof hut with a single starfruit (carambola) tree on the right foreground, green rice paddies, dirt path, warm sunshine, soft clouds, deserted and quiet, pure empty scenery, Vietnamese folk-tale illustration, soft hand-painted children's book style, flat vibrant colors, wide 16:9 composition, open uncluttered space in the center"
+    },
+    {
+      "index": 2,
+      "title": "Cây khế ra hoa",
+      "image": "canh-02.svg",
+      "prompt": "Spring day in a Vietnamese village; a big starfruit tree in full bloom with small pink-purple flowers filling the right side, a small humble thatched hut and green hills in the background, petals drifting in the breeze, soft pastel sky, deserted and quiet, pure empty scenery, Vietnamese folk-tale illustration, soft hand-painted children's book style, flat vibrant colors, wide 16:9 composition, open uncluttered space in the center"
+    },
+    {
+      "index": 3,
+      "title": "Hoàng hôn, khế chín",
+      "image": "canh-03.svg",
+      "prompt": "Dusk over a poor Vietnamese farm; a large starfruit tree heavy with ripe golden star-shaped fruits in dark silhouette, small thatched hut on the left, huge orange-pink sunset sky with purple clouds, fireflies glowing near the ground, wide open empty sky, deserted and quiet, pure empty scenery, Vietnamese folk-tale illustration, soft hand-painted children's book style, flat vibrant colors, wide 16:9 composition, open uncluttered space in the center"
+    },
+    {
+      "index": 4,
+      "title": "Bay qua biển lớn",
+      "image": "canh-04.svg",
+      "prompt": "Aerial view high above a vast blue ocean, bright sky with big fluffy clouds and a glowing sun, tiny green island far on the horizon, sparkling waves below, sense of a long flight, wide empty composition, deserted and quiet, pure empty scenery, Vietnamese folk-tale illustration, soft hand-painted children's book style, flat vibrant colors, wide 16:9 composition, open uncluttered space in the center"
+    },
+    {
+      "index": 5,
+      "title": "Đảo vàng",
+      "image": "canh-05.svg",
+      "prompt": "Magical tropical island in golden light; heaps of shining gold coins, gold bars and colorful gemstones piled on the sand, coconut palms, turquoise sea, glittering sparkles, warm glowing sky, deserted and quiet, pure empty scenery, Vietnamese folk-tale illustration, soft hand-painted children's book style, flat vibrant colors, wide 16:9 composition, open uncluttered space in the center"
+    },
+    {
+      "index": 6,
+      "title": "Nhà người em giàu có",
+      "image": "canh-06.svg",
+      "prompt": "Sunny Vietnamese countryside; a newly built grand traditional house with curved red tile roof and wooden pillars in the center, red lanterns, flourishing garden, starfruit trees on both sides, a small pile of gold in the corners, cheerful and prosperous mood, deserted and quiet, pure empty scenery, Vietnamese folk-tale illustration, soft hand-painted children's book style, flat vibrant colors, wide 16:9 composition, open uncluttered space in the center"
+    },
+    {
+      "index": 7,
+      "title": "Nhà người anh tham lam",
+      "image": "canh-07.svg",
+      "prompt": "Gloomy overcast evening; a large rich traditional house with dark tiled roof and lit windows, a lone bare starfruit tree beside it, grey-purple heavy clouds, pale moon, red lanterns, cold envious and ominous mood, deserted and quiet, pure empty scenery, Vietnamese folk-tale illustration, soft hand-painted children's book style, flat vibrant colors, wide 16:9 composition, open uncluttered space in the center"
+    },
+    {
+      "index": 8,
+      "title": "Bão biển dữ dội",
+      "image": "canh-08.svg",
+      "prompt": "Furious storm over a dark ocean at night; towering black storm clouds, huge rolling waves, a bright lightning bolt splitting the sky, driving rain, dramatic and terrifying, no land in sight, deserted and quiet, pure empty scenery, Vietnamese folk-tale illustration, soft hand-painted children's book style, flat vibrant colors, wide 16:9 composition, open uncluttered space in the center"
+    },
+    {
+      "index": 9,
+      "title": "Cuộc sống bình yên",
+      "image": "canh-09.svg",
+      "prompt": "Peaceful dawn in a Vietnamese village; soft pink and golden sky with a rising sun, a humble hut and a healthy starfruit tree, green rice paddies, bamboo groves, a small house in the distance, birds flying, calm happy ending mood, deserted and quiet, pure empty scenery, Vietnamese folk-tale illustration, soft hand-painted children's book style, flat vibrant colors, wide 16:9 composition, open uncluttered space in the center"
+    }
+  ]
+}

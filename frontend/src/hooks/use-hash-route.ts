@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-export type Route = "home" | "tts" | "stt";
+export type Route = "home" | "tts" | "stt" | "stories";
 
-const ROUTES: Route[] = ["home", "tts", "stt"];
+const ROUTES: Route[] = ["home", "tts", "stt", "stories"];
 
 function read(): Route {
   const h = window.location.hash.replace(/^#\/?/, "") as Route;

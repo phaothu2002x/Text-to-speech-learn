@@ -1,4 +1,5 @@
 import { HomePage } from "@/pages/home-page";
+import { StoriesPage } from "@/pages/stories-page";
 import { SttPage } from "@/pages/stt-page";
 import { TtsPage } from "@/pages/tts-page";
 import { Navbar } from "@/components/navbar";
@@ -19,6 +20,9 @@ export default function App() {
         </div>
         <div hidden={route !== "tts"}>
           <TtsPage />
+        </div>
+        <div hidden={route !== "stories"}>
+          <StoriesPage />
         </div>
         <div hidden={route !== "stt"}>
           {config ? (

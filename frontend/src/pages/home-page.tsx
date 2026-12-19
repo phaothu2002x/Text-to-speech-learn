@@ -29,6 +29,14 @@ const FEATURES: {
       "Tải file âm thanh lên và nhận lại văn bản kèm mốc thời gian, tự nhận diện ngôn ngữ.",
     tags: ["faster-whisper", "Nhiều ngôn ngữ", "Tải .txt / .srt"],
   },
+  {
+    route: "stories",
+    icon: "🖼️",
+    title: "Ảnh minh họa truyện",
+    description:
+      "Xem các cảnh nền minh họa cho video truyện (không có nhân vật) cùng prompt tạo ảnh của từng cảnh.",
+    tags: ["Ăn khế trả vàng", "9 cảnh", "Prompt tạo ảnh"],
+  },
 ];
 
 export function HomePage() {

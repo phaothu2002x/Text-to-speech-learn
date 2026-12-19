@@ -191,3 +191,92 @@ export async function transcribeAudio(
   if (!res.ok) throw new Error(await errorMessage(res));
   return res.json();
 }
+
+export interface StoryScene {
+  index: number;
+  title: string;
+  image: string;
+  url: string;
+  prompt: string;
+  generated_url: string | null;
+  upscaled_url: string | null; // bản HD (null nếu chưa phóng to)
+  can_undo: boolean;
+}
+
+export interface Story {
+  slug: string;
+  title: string;
+  scenes: StoryScene[];
+}
+
+export async function fetchStories(signal?: AbortSignal): Promise<Story[]> {
+  const res = await fetch("/api/stories", { signal });
+  if (!res.ok) throw new Error(await errorMessage(res));
+  return (await res.json()).stories;
+}
+
+export async function generateSceneImage(
+  story: string,
+  scene: number,
+  prompt: string,
+  signal?: AbortSignal,
+): Promise<string> {
+  const res = await fetch("/api/comfy/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ story, scene, prompt }),
+    signal,
+  });
+  if (!res.ok) throw new Error(await errorMessage(res));
+  return (await res.json()).url;
+}
+
+export async function fetchImageStatus(signal?: AbortSignal): Promise<boolean> {
+  const res = await fetch("/api/image/status", { signal });
+  if (!res.ok) throw new Error(await errorMessage(res));
+  return Boolean((await res.json()).available);
+}
+
+async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(await errorMessage(res));
+  return res.json();
+}
+
+export async function upscaleScene(
+  story: string,
+  scene: number,
+  scale: 2 | 4,
+): Promise<string> {
+  const r = await postJson<{ upscaled_url: string }>("/api/image/upscale", {
+    story,
+    scene,
+    scale,
+  });
+  return r.upscaled_url;
+}
+
+export async function inpaintScene(
+  story: string,
+  scene: number,
+  mask: Blob,
+): Promise<{ url: string; can_undo: boolean }> {
+  const form = new FormData();
+  form.append("story", story);
+  form.append("scene", String(scene));
+  form.append("mask", mask, "mask.png");
+  const res = await fetch("/api/image/inpaint", { method: "POST", body: form });
+  if (!res.ok) throw new Error(await errorMessage(res));
+  return res.json();
+}
+
+export async function undoScene(
+  story: string,
+  scene: number,
+): Promise<{ url: string; can_undo: boolean }> {
+  return postJson("/api/image/undo", { story, scene });
+}
