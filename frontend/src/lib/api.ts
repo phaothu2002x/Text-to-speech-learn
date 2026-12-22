@@ -280,3 +280,24 @@ export async function undoScene(
 ): Promise<{ url: string; can_undo: boolean }> {
   return postJson("/api/image/undo", { story, scene });
 }
+
+export interface VideoStatus {
+  state: "idle" | "running" | "done" | "error";
+  message: string;
+  progress: number; // 0–100
+  url: string | null; // video đã dựng (nếu có)
+}
+
+export async function fetchVideoStatus(story: string, signal?: AbortSignal): Promise<VideoStatus> {
+  const res = await fetch(`/api/video/${encodeURIComponent(story)}`, { signal });
+  if (!res.ok) throw new Error(await errorMessage(res));
+  return res.json();
+}
+
+export function renderVideo(
+  story: string,
+  voiceId: string | null,
+  narration: Record<number, string>,
+): Promise<VideoStatus> {
+  return postJson("/api/video/render", { story, voice_id: voiceId, narration });
+}

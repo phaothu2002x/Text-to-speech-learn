@@ -24,6 +24,9 @@ export type ParticleFieldProps = {
   /** id của <clipPath> (đã định nghĩa trong cùng <svg>) để giới hạn hạt. */
   clipPathId?: string;
   opacity?: number;
+  /** "grid": phủ đều, hình đứng thẳng. Mặc định "random". */
+  layout?: "random" | "grid";
+  mask?: readonly Region[];
 };
 
 const ParticleShapeView: React.FC<{ shape: ParticleShape; size: number; color: string }> = ({
@@ -56,6 +59,8 @@ export const ParticleField: React.FC<ParticleFieldProps> = ({
   progress = 1,
   clipPathId,
   opacity = 1,
+  layout,
+  mask,
 }) => {
   const particles: Particle[] = useMemo(
     () =>
@@ -68,10 +73,12 @@ export const ParticleField: React.FC<ParticleFieldProps> = ({
         minSize,
         maxSize,
         colorCount: colors.length,
+        layout,
+        mask,
       }),
     // `region` và `shapes` thường là literal mới mỗi lần render nên khóa theo nội dung.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [seed, JSON.stringify(region), density, count, JSON.stringify(shapes), minSize, maxSize, colors.length],
+    [seed, JSON.stringify(region), density, count, JSON.stringify(shapes), minSize, maxSize, colors.length, layout, JSON.stringify(mask)],
   );
 
   if (progress <= 0) return null;

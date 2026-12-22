@@ -1,5 +1,4 @@
 import { Composition } from "remotion";
-import { HelloWorld } from "./HelloWorld";
 import { MotionPreview } from "./preview/MotionPreview";
 import { ShapesPreview } from "./preview/ShapesPreview";
 import { VideoComposition } from "./engine/VideoComposition";
@@ -23,15 +22,6 @@ export const RemotionRoot: React.FC = () => {
       {/* Xem thử thư viện trong Studio; không thuộc video nào */}
       <Composition id="PreviewMotion" component={MotionPreview} durationInFrames={180} fps={30} width={1920} height={1080} />
       <Composition id="PreviewShapes" component={ShapesPreview} durationInFrames={180} fps={30} width={1920} height={1080} />
-      <Composition
-        id="HelloWorld"
-        component={HelloWorld}
-        durationInFrames={150} // 5 giây ở 30 fps
-        fps={30}
-        width={1920}
-        height={1080}
-        defaultProps={{ title: "Hello World" }}
-      />
     </>
   );
 };

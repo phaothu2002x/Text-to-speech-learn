@@ -5,4 +5,6 @@ import type { Theme } from "../engine/theme/types";
 export type SceneProps<T extends SceneType> = {
   scene: SceneOf<T>;
   theme: Theme;
+  /** Để đổi tham chiếu asset thành URL (projectAssetUrl). */
+  projectId: string;
 };

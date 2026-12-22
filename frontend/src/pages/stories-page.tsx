@@ -6,6 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { VideoPanel } from "@/components/video-panel";
 import { ImagePreview, type PreviewItem } from "@/components/image-preview";
 import { LoaderCircle, Maximize2 } from "lucide-react";
 import {
@@ -318,6 +319,7 @@ export function StoriesPage() {
               {story.scenes.length} cảnh · data/stories/{story.slug}
             </span>
           </div>
+          <VideoPanel story={story} />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {story.scenes.map((s) => (
               <SceneCard

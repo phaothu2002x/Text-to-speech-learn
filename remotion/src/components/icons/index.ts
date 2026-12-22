@@ -7,5 +7,6 @@ export { Laptop, Smartphone } from "./Devices";
 export { NetworkNode, DataPacket } from "./Network";
 export type { DataPacketProps } from "./Network";
 export { Building } from "./Building";
+export { CrossMark, Wrench } from "./Marks";
 export { defaultPalette, resolvePalette } from "./common";
 export type { IconPalette, IconProps } from "./common";

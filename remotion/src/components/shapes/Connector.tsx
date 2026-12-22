@@ -80,7 +80,7 @@ export const Connector: React.FC<ConnectorProps> = (props) => {
     strokeWidth = 3,
     progress = 1,
     arrowHead = false,
-    headSize = strokeWidth * 4,
+    headSize = Math.max(18, strokeWidth * 6),
     glow = false,
     packets,
     frame = 0,
@@ -93,7 +93,7 @@ export const Connector: React.FC<ConnectorProps> = (props) => {
   const tip = pointAtFraction(points, progress);
 
   const count = packets?.count ?? 3;
-  const packetSize = packets?.size ?? strokeWidth * 3;
+  const packetSize = packets?.size ?? Math.max(13, strokeWidth * 4);
   const packetColor = packets?.color ?? "#FFFFFF";
   const shape = packets?.shape ?? "square";
   const fractions = packets

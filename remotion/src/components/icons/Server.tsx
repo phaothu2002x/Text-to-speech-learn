@@ -8,6 +8,8 @@ export type ServerProps = IconProps & {
   /** rack: các ngăn có đèn cam; tower: khối đứng xanh dương lấp đầy hạt cam như video mẫu. */
   variant?: "rack" | "tower";
   fillParticles?: Pick<ParticleFieldProps, "seed" | "density" | "progress" | "minSize" | "maxSize">;
+  /** Chỉ "tower": sóng wifi phía trên như video mẫu. */
+  signal?: boolean;
 };
 
 /** Máy chủ: viền xanh dương, chi tiết cam. */
@@ -20,6 +22,7 @@ export const Server: React.FC<ServerProps> = ({
   style,
   variant = "rack",
   fillParticles,
+  signal = false,
 }) => {
   const c = resolvePalette(colors, color);
   const clipId = useSvgId("server-clip");
@@ -37,15 +40,24 @@ export const Server: React.FC<ServerProps> = ({
         {fillParticles ? (
           <ParticleField
             {...fillParticles}
-            region={{ kind: "rect", x: 14, y: 4, width: 72, height: 104 }}
-            colors={[c.orange, c.orange, "#8a4a1c"]}
+            density={fillParticles.density ?? 11}
+            layout="grid"
+            region={{ kind: "rect", x: 17, y: 7, width: 66, height: 98 }}
+            colors={[c.orange, c.orange, "#ffb066", "#a85a22"]}
             clipPathId={clipId}
             minSize={fillParticles.minSize ?? 4}
-            maxSize={fillParticles.maxSize ?? 9}
+            maxSize={fillParticles.maxSize ?? 7}
           />
         ) : null}
         <rect x="14" y="4" width="72" height="104" rx="2" {...lineProps(progress, edge, 2.5)} />
-        <path d="M22 114 H78" {...lineProps(progress, c.line, 2, 0.2, 0.9)} opacity={0.5} />
+        <path d="M14 113 H86" {...lineProps(progress, edge, 2.5, 0.2, 0.9)} />
+        <path d="M24 119 H76" {...lineProps(progress, c.line, 1.5, 0.3, 1)} opacity={progress > 0.3 ? 0.5 : 0} />
+        {signal ? (
+          <g opacity={fillOpacity(progress, 0.85, 0.6, 1)} fill="none" stroke={c.line} strokeWidth="2" strokeLinecap="round">
+            <path d="M66 -6 A10 10 0 0 1 80 -6 M61 -11 A17 17 0 0 1 85 -11" />
+            <circle cx="73" cy="-2" r="2" fill={c.line} />
+          </g>
+        ) : null}
       </IconSvg>
     );
   }

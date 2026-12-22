@@ -20,6 +20,7 @@ const overlay: React.CSSProperties = {
 };
 
 type FillStroke = {
+  /** Nên dùng màu đặc; màu trong suốt (#RRGGBBAA) trên nền navy sẽ bị đục. */
   fill?: string;
   stroke?: string;
   strokeWidth?: number;
@@ -127,5 +128,5 @@ export const Line: React.FC<LineLikeProps> = (props) => <Connector {...props} el
 
 /** Đoạn thẳng có mũi tên ở đầu mút, vẽ dần theo `progress`. */
 export const Arrow: React.FC<LineLikeProps> = (props) => (
-  <Connector {...props} elbow="straight" arrowHead />
+  <Connector strokeWidth={5} {...props} elbow="straight" arrowHead />
 );

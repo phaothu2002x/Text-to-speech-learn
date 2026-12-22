@@ -7,7 +7,8 @@
     "start": "remotion studio",
     "render": "remotion render Video out/demo.mp4 --props={\\\"projectId\\\":\\\"demo\\\"}",
     "build": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "video": "node scripts/make-video.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.550",

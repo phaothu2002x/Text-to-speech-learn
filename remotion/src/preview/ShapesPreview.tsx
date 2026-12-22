@@ -1,7 +1,7 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { progress } from "../engine/animation/primitives";
 import { getTheme } from "../engine/theme/registry";
-import { Building, Cloud, DataPacket, Database, Laptop, NetworkNode, Server, Smartphone } from "../components/icons";
+import { Building, Cloud, CrossMark, DataPacket, Database, Laptop, NetworkNode, Server, Smartphone, Wrench } from "../components/icons";
 import { Callout, ProcessStep, StatisticCard } from "../components/infographic";
 import { Circle, Connector, Line, RoundedRect } from "../components/shapes";
 
@@ -42,9 +42,9 @@ export const ShapesPreview: React.FC = () => {
   const font = theme.fonts.body;
 
   const icons: Array<{ name: string; x: number; w: number; node: (p: number) => React.ReactNode }> = [
-    { name: "Cloud", x: 70, w: 200, node: (p) => <Cloud size={200} progress={p} /> },
+    { name: "Cloud", x: 70, w: 200, node: (p) => <Cloud size={200} progress={p} fillParticles={{ seed: 2, progress: p }} /> },
     { name: "Server (rack)", x: 330, w: 90, node: (p) => <Server size={90} progress={p} /> },
-    { name: "Server (tower)", x: 480, w: 90, node: (p) => <Server size={90} variant="tower" progress={p} fillParticles={{ seed: 1, progress: p }} /> },
+    { name: "Server (tower)", x: 480, w: 90, node: (p) => <Server size={90} variant="tower" signal progress={p} fillParticles={{ seed: 1, progress: p }} /> },
     { name: "Database", x: 630, w: 90, node: (p) => <Database size={90} progress={p} /> },
     { name: "Laptop", x: 770, w: 150, node: (p) => <Laptop size={150} progress={p} /> },
     { name: "Smartphone", x: 980, w: 70, node: (p) => <Smartphone size={70} progress={p} /> },
@@ -53,8 +53,8 @@ export const ShapesPreview: React.FC = () => {
     { name: "DataPacket", x: 1580, w: 70, node: (p) => <DataPacket size={70} progress={p} trail /> },
     { name: "Circle / Rect", x: 1700, w: 120, node: (p) => (
       <div style={{ position: "relative", width: 120, height: 80 }}>
-        <Circle cx={30} cy={40} r={26} stroke={theme.colors.primary} fill={`${theme.colors.primary}40`} progress={p} />
-        <RoundedRect x={64} y={14} width={52} height={52} radius={12} stroke={theme.colors.accent} fill={`${theme.colors.accent}40`} progress={p} />
+        <Circle cx={30} cy={40} r={26} stroke={theme.colors.primary} fill={theme.colors.primary} progress={p} />
+        <RoundedRect x={64} y={14} width={52} height={52} radius={12} stroke={theme.colors.accent} fill={theme.colors.accent} progress={p} />
       </div>
     ) },
   ];
@@ -87,10 +87,10 @@ export const ShapesPreview: React.FC = () => {
 
       {/* Hàng 2: cụm Cloud + Server nối bằng Connector có hạt chạy */}
       <At x={110} y={380}>
-        <Cloud size={420} progress={cloudP} fillParticles={{ seed: 3, density: 3.4, progress: progress(frame, 20, 60) }} />
+        <Cloud size={420} progress={cloudP} fillParticles={{ seed: 3, progress: progress(frame, 20, 60) }} />
       </At>
       <At x={760} y={350}>
-        <Server size={130} variant="tower" progress={towerP} fillParticles={{ seed: 5, density: 3.6, progress: progress(frame, 40, 50) }} />
+        <Server size={130} variant="tower" progress={towerP} fillParticles={{ seed: 5, progress: progress(frame, 40, 50) }} />
       </At>
       <At x={760} y={590}>
         <Server size={130} progress={rackP} />
@@ -102,7 +102,7 @@ export const ShapesPreview: React.FC = () => {
         progress={conn1}
         arrowHead
         frame={frame}
-        packets={{ count: 3, periodFrames: 60, size: 11 }}
+        packets={{ count: 3, periodFrames: 60, size: 14 }}
       />
       <Connector
         points={[{ x: 540, y: 530 }, { x: 650, y: 530 }, { x: 650, y: 665 }, { x: 750, y: 665 }]}
@@ -111,7 +111,7 @@ export const ShapesPreview: React.FC = () => {
         progress={conn2}
         arrowHead
         frame={frame}
-        packets={{ count: 2, periodFrames: 75, size: 10, shape: "triangle" }}
+        packets={{ count: 2, periodFrames: 75, size: 14, shape: "triangle" }}
       />
 
       {/* Hàng 3: skyline + mũi tên */}
@@ -119,6 +119,17 @@ export const ShapesPreview: React.FC = () => {
         <Building size={420} progress={buildingP} />
       </At>
       <Connector from={{ x: 265, y: 670 }} to={{ x: 265, y: 895 }} color={theme.colors.primary} progress={arrowP} arrowHead glow />
+
+      {/* Dấu X, cờ lê, mây rỗng */}
+      <At x={430} y={350}>
+        <CrossMark size={70} progress={progress(frame, 120, 20)} />
+      </At>
+      <At x={360} y={700}>
+        <Wrench size={300} progress={progress(frame, 110, 40)} />
+      </At>
+      <At x={880} y={300}>
+        <Cloud size={150} outline progress={progress(frame, 100, 40)} />
+      </At>
 
       {/* Infographic */}
       {[

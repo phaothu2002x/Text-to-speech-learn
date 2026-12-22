@@ -51,7 +51,7 @@ export type DataPacketProps = Omit<IconProps, "progress"> & {
 
 /** Gói dữ liệu nhỏ: hình vuông/tròn/tam giác trắng, có thể kèm vệt đuôi. */
 export const DataPacket: React.FC<DataPacketProps> = ({
-  size = 40,
+  size = 56,
   progress = 1,
   color,
   colors,
@@ -66,10 +66,10 @@ export const DataPacket: React.FC<DataPacketProps> = ({
     <IconSvg size={size} viewBox={PACKET_VIEWBOX} glowColor={glow ? c.line : undefined} style={style}>
       {trail ? (
         <g stroke={c.line} strokeWidth="2" strokeLinecap="round" opacity={0.5 * s}>
-          <path d="M2 14 H12 M0 20 H14 M2 26 H12" />
+          <path d="M-4 12 H8 M-10 20 H8 M-4 28 H8" />
         </g>
       ) : null}
-      <g transform={`translate(26 20) scale(${s})`} fill={c.line}>
+      <g transform={`translate(24 20) scale(${s * 1.5})`} fill={c.line}>
         {shape === "circle" ? (
           <circle r="8" />
         ) : shape === "triangle" ? (

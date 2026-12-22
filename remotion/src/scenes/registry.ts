@@ -1,4 +1,9 @@
 import type { SceneType } from "../engine/schema/project";
+import { ImageScene } from "./ImageScene";
+import { InfographicScene } from "./InfographicScene";
+import { OutroScene } from "./OutroScene";
+import { ProcessScene } from "./ProcessScene";
+import { TextScene } from "./TextScene";
 import { TitleScene } from "./TitleScene";
 import type { SceneProps } from "./types";
 
@@ -8,4 +13,9 @@ import type { SceneProps } from "./types";
  */
 export const sceneRegistry: { [T in SceneType]: React.FC<SceneProps<T>> } = {
   title: TitleScene,
+  text: TextScene,
+  process: ProcessScene,
+  infographic: InfographicScene,
+  image: ImageScene,
+  outro: OutroScene,
 };

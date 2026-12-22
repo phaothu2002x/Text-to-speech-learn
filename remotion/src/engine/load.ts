@@ -1,5 +1,6 @@
 import type { CalculateMetadataFunction } from "remotion";
 import { getAudioDurationInSeconds } from "@remotion/media-utils";
+import type { VoiceSpan } from "./audio/music";
 import { projectAssetUrl, projectJsonUrl } from "./assets/assets";
 import { parseProject, type VideoProject } from "./schema/project";
 import { themeNames } from "./theme/registry";
@@ -15,6 +16,8 @@ export type VideoProps = {
   projectId: string;
   project?: unknown;
   timeline?: Timeline;
+  /** Vị trí các đoạn voice trên timeline, dùng để hạ nhạc nền. Do calculateMetadata điền. */
+  voiceSpans?: VoiceSpan[];
 };
 
 const loadRawProject = async (projectId: string, signal: AbortSignal): Promise<unknown> => {
@@ -37,6 +40,20 @@ const voiceSeconds = async (project: VideoProject, voice: string): Promise<numbe
   }
 };
 
+/** Nạp thử ảnh để báo lỗi rõ ràng trước khi render (thiếu file hoặc file hỏng). */
+const checkImage = async (project: VideoProject, image: string): Promise<void> => {
+  const img = new Image();
+  img.src = projectAssetUrl(project.id, image);
+  try {
+    await img.decode();
+  } catch (cause) {
+    throw new Error(
+      `Thiếu hoặc không đọc được ảnh "${image}" trong data/projects/${project.id}/`,
+      { cause },
+    );
+  }
+};
+
 /** Đọc project, kiểm tra, đo voice rồi tính timeline → quyết định kích thước/thời lượng video. */
 export const calculateVideoMetadata: CalculateMetadataFunction<VideoProps> = async ({
   props,
@@ -51,12 +68,16 @@ export const calculateVideoMetadata: CalculateMetadataFunction<VideoProps> = asy
   }
 
   const { fps, width, height } = project.settings;
-  const durations = await Promise.all(
-    project.scenes.map(async (scene) => {
-      const seconds = scene.voice ? await voiceSeconds(project, scene.voice) : undefined;
-      return resolveSceneDuration(scene, seconds, fps);
-    }),
+  await Promise.all(
+    project.scenes.map((scene) =>
+      scene.type === "image" ? checkImage(project, scene.image) : undefined,
+    ),
   );
+
+  const voices = await Promise.all(
+    project.scenes.map((scene) => (scene.voice ? voiceSeconds(project, scene.voice) : undefined)),
+  );
+  const durations = project.scenes.map((scene, i) => resolveSceneDuration(scene, voices[i], fps));
 
   const timeline = computeTimeline(
     project.scenes.map((scene, i) => ({
@@ -66,11 +87,16 @@ export const calculateVideoMetadata: CalculateMetadataFunction<VideoProps> = asy
     })),
   );
 
+  const voiceSpans = timeline.scenes.flatMap((scene, i) => {
+    const seconds = voices[i];
+    return seconds === undefined ? [] : [{ from: scene.from, duration: Math.ceil(seconds * fps) }];
+  });
+
   return {
     durationInFrames: timeline.totalFrames,
     fps,
     width,
     height,
-    props: { ...props, project, timeline },
+    props: { ...props, project, timeline, voiceSpans },
   };
 };

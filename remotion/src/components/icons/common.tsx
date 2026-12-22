@@ -8,6 +8,8 @@ export type IconPalette = {
   green: string;
   orange: string;
   blue: string;
+  /** Dấu lỗi (CrossMark). */
+  red?: string;
   /** Màu nền cảnh, dùng để "đục" các chi tiết cần che nét phía sau. */
   bg: string;
 };
@@ -18,6 +20,7 @@ export const defaultPalette: IconPalette = {
   green: "#20C85A",
   orange: "#F58220",
   blue: "#2589D8",
+  red: "#E5383B",
   bg: "#152947",
 };
 

@@ -39,6 +39,10 @@ export type ScatterOptions = {
   colorCount?: number;
   /** Khoảng hạt bay từ xa vào khi tụ lại (đơn vị vùng). */
   scatterDistance?: number;
+  /** "random" (mặc định) hoặc "grid": lưới lệch nhẹ, phủ đều, hình đứng thẳng như video mẫu. */
+  layout?: "random" | "grid";
+  /** Chỉ cho "grid": giữ lại hạt có tâm nằm trong một trong các vùng này. */
+  mask?: readonly Region[];
 };
 
 export const PARTICLE_MAX_DELAY = 0.4;
@@ -64,6 +68,34 @@ export const particleCount = (opts: Pick<ScatterOptions, "region" | "density" | 
 
 const ALL_SHAPES: readonly ParticleShape[] = ["circle", "square", "triangle"];
 
+/** Tâm các ô lưới (hàng so le nhẹ) nằm trong vùng và mask; bước lưới suy từ count/density. */
+const gridCells = (opts: ScatterOptions) => {
+  const { region, mask } = opts;
+  const target = particleCount(opts);
+  if (target <= 0) return { step: 1, cells: [] as { x: number; y: number }[] };
+  const step =
+    opts.count !== undefined
+      ? Math.sqrt(regionArea(region) / target)
+      : Math.sqrt(1000 / (opts.density ?? 1.6));
+  const box =
+    region.kind === "rect"
+      ? region
+      : { x: region.cx - region.rx, y: region.cy - region.ry, width: region.rx * 2, height: region.ry * 2 };
+  const cols = Math.max(1, Math.floor(box.width / step));
+  const rows = Math.max(1, Math.floor(box.height / step));
+  const cells: { x: number; y: number }[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const x = box.x + ((col + (row % 2 ? 0.68 : 0.32)) * box.width) / cols;
+      const y = box.y + ((row + 0.5) * box.height) / rows;
+      if (!insideRegion(region, x, y)) continue;
+      if (mask && !mask.some((m) => insideRegion(m, x, y))) continue;
+      cells.push({ x, y });
+    }
+  }
+  return { step, cells };
+};
+
 export const generateParticles = (opts: ScatterOptions): Particle[] => {
   const {
     seed,
@@ -74,13 +106,19 @@ export const generateParticles = (opts: ScatterOptions): Particle[] => {
     colorCount = 1,
     scatterDistance = 60,
   } = opts;
-  const n = particleCount(opts);
   const r = (i: number, key: string): number => random(`${seed}|${i}|${key}`);
+
+  const grid = opts.layout === "grid" ? gridCells(opts) : undefined;
+  const n = grid ? grid.cells.length : particleCount(opts);
+  const sizeCap = grid ? Math.min(maxSize, grid.step * 0.8) : maxSize;
 
   return Array.from({ length: n }, (_, i) => {
     let x: number;
     let y: number;
-    if (region.kind === "rect") {
+    if (grid) {
+      x = grid.cells[i]!.x + (r(i, "x") - 0.5) * grid.step * 0.22;
+      y = grid.cells[i]!.y + (r(i, "y") - 0.5) * grid.step * 0.22;
+    } else if (region.kind === "rect") {
       x = region.x + r(i, "x") * region.width;
       y = region.y + r(i, "y") * region.height;
     } else {
@@ -97,10 +135,10 @@ export const generateParticles = (opts: ScatterOptions): Particle[] => {
       y,
       fromX: x + Math.cos(fromAngle) * fromDist,
       fromY: y + Math.sin(fromAngle) * fromDist,
-      size: lerp(minSize, maxSize, r(i, "s") ** 2),
+      size: lerp(Math.min(minSize, sizeCap), sizeCap, r(i, "s") ** 2),
       shape: shapes[Math.floor(r(i, "sh") * shapes.length) % shapes.length]!,
       colorIndex: Math.floor(r(i, "c") * Math.max(1, colorCount)) % Math.max(1, colorCount),
-      rotation: Math.round(r(i, "rot") * 360),
+      rotation: grid ? 0 : Math.round(r(i, "rot") * 360),
       delay: r(i, "d") * PARTICLE_MAX_DELAY,
     };
   });

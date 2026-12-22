@@ -9,6 +9,7 @@ Chạy trong thư mục `remotion/`:
 | Lệnh | Việc |
 |---|---|
 | `npm start` | Mở Remotion Studio (xem trước, chọn composition **Video**) |
+| `npm run video -- <slug> [giọng]` | Pipeline một lệnh: voice → nhạc → video (xem PIPELINE.md) |
 | `npm test` | Chạy test (vitest) |
 | `npm run build` | Kiểm tra kiểu TypeScript (`tsc --noEmit`) |
 | `npm run render` | Render video demo ra `out/demo.mp4` |
@@ -21,7 +22,7 @@ data/projects/<slug>/
   project.json        kịch bản (bắt buộc)
   voice/*.wav         voice từng cảnh
   images/*            ảnh đã duyệt
-  music/*             nhạc nền (chưa hỗ trợ, Phase 4)
+  music/*             nhạc nền (khai báo ở "music" trong project.json)
 ```
 
 - `remotion.config.ts` trỏ `publicDir` vào `data/projects`, nên asset được tham chiếu bằng đường dẫn tương đối trong thư mục dự án (ví dụ `"voice/intro.wav"`), không copy file.
@@ -62,19 +63,38 @@ src/
   themes/                  mỗi theme một file
 ```
 
+## Các loại cảnh
+
+Trường chung: `id`, `type`, `duration` và/hoặc `voice`, `padding`, `background` ("dark" | "light"), `transition`.
+
+| `type` | Trường riêng |
+|---|---|
+| `title` | `title`, `subtitle?` |
+| `text` | `heading`, `body?` |
+| `process` | `heading?`, `steps`: 2–4 × `{ title, description?, icon? }` |
+| `infographic` | `variant`, `heading?`; `"servers"`: `count` (12, tối đa 18), `failed` (5) · `"cloud"`: `devices` (1–6 icon) · `"stats"`: `stats`: 1–4 × `{ value, label, prefix?, suffix?, decimals? }` |
+| `image` | `image` (png/jpg/webp trong thư mục dự án), `caption?`, `kenBurns?`: `{ motion, scale }` với `motion` = `zoom-in` \| `zoom-out` \| `pan-left` \| `pan-right` \| `pan-up` \| `pan-down`, `scale` 1–1.5 (1.15) |
+| `outro` | `brand`, `slogan?`, `cta?` (mặc định nền sáng) |
+
+Icon: `cloud`, `server`, `database`, `laptop`, `smartphone`, `network`, `building`, `packet`.
+
+`transition`: `{ "type": "fade" | "slide" | "wipe" | "zoom", "duration": 15, "direction": "left" | "right" | "up" | "down" }`; `direction` là hướng di chuyển, chỉ dùng cho slide/wipe (mặc định `left`).
+
+Cảnh đồ họa cần khoảng 3–5 giây để chạy hết hoạt ảnh (`cloud` lâu nhất, khoảng 4 giây).
+
 ## Mở rộng: đăng ký, không sửa lõi
 
-**Thêm scene mới** (ví dụ `process`):
-1. `engine/schema/project.ts`: tạo `ProcessSceneSchema = SceneBase.extend({ type: z.literal("process"), ... })` và thêm vào mảng `SceneSchema`.
-2. `scenes/ProcessScene.tsx`: component nhận `SceneProps<"process">`.
-3. `scenes/registry.ts`: thêm `process: ProcessScene`. Thiếu bước này `npm run build` sẽ báo lỗi.
+**Thêm scene mới** (ví dụ `quote`):
+1. `engine/schema/project.ts`: tạo `QuoteSceneSchema = SceneBase.extend({ type: z.literal("quote"), ... })` và thêm vào mảng `SceneSchema`.
+2. `scenes/QuoteScene.tsx`: component nhận `SceneProps<"quote">`.
+3. `scenes/registry.ts`: thêm `quote: QuoteScene`. Thiếu bước này `npm run build` sẽ báo lỗi.
 4. Thêm test schema trong `project.test.ts`.
 
 **Thêm theme mới**: tạo `themes/<ten>.ts` (kiểu `Theme`), thêm một dòng vào `engine/theme/registry.ts`. Project chọn bằng `"theme": "<ten>"`.
 
 **Thêm animation mới**: viết hàm thuần `(frame, fps, options) => CSSProperties` trong `engine/animation/presets.ts`, thêm tên vào `presetNames`, thêm một nhánh `case` trong `applyPreset`, viết test theo frame (biên, đơn điệu, xác định, 30/60fps).
 
-**Thêm transition mới**: thêm giá trị vào `TransitionSchema.type` và ánh xạ sang presentation của `@remotion/transitions` trong `VideoComposition.tsx` (hiện chỉ có `fade`).
+**Thêm transition mới**: thêm giá trị vào `TransitionSchema.type` và ánh xạ trong `engine/transitions/presentations.tsx`.
 
 ## Thư viện thành phần (Phase 2)
 
