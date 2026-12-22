@@ -12,3 +12,12 @@ data/*
 
 # Ảnh tạo bằng ComfyUI
 data/stories/*/generated/
+
+# Remotion
+remotion/node_modules/
+remotion/out/
+
+# Dự án video: chỉ commit bản demo, còn lại là dữ liệu cục bộ
+!data/projects/
+data/projects/*
+!data/projects/demo/

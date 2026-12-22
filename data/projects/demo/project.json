@@ -1,0 +1,24 @@
+{
+  "id": "demo",
+  "title": "Demo nền tảng engine",
+  "settings": { "width": 1920, "height": 1080, "fps": 30 },
+  "theme": "tech-dark",
+  "scenes": [
+    {
+      "id": "intro",
+      "type": "title",
+      "voice": "voice/intro.wav",
+      "title": "NIMBUS CLOUD",
+      "subtitle": "Hạ tầng đơn giản cho mọi đội nhóm",
+      "transition": { "type": "fade", "duration": 15 }
+    },
+    {
+      "id": "outro",
+      "type": "title",
+      "duration": 90,
+      "background": "light",
+      "title": "nimbus",
+      "subtitle": "bắt đầu hôm nay"
+    }
+  ]
+}
